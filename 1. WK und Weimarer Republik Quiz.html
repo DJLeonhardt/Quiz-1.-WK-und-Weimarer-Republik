@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: Erster Weltkrieg & Weimar</title>
+
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f7fbff;
+    margin: 0;
+    padding: 10px;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  h1 {
+    text-align: center;
+    color: #003366;
+  }
+  .frage {
+    background: white;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  label {
+    display: block;
+    background: #eef5ff;
+    margin: 8px 0;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  input[type="checkbox"] {
+    transform: scale(1.2);
+    margin-right: 8px;
+  }
+  input[type="radio"] {
+    transform: scale(1.2);
+    margin-right: 8px;
+  }
+  button {
+    width: 100%;
+    padding: 12px;
+    background: #0059b3;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    margin-top: 10px;
+  }
+  button:hover {background: #004494;}
+  #timer {text-align: center; font-size: 1.2rem; font-weight: bold;}
+  #ergebnis, #note, #highscore {text-align: center; font-size: 1.2rem; margin-top: 10px;}
+  iframe {
+    display: block;
+    margin: 10px auto;
+    max-width: 100%;
+    border: none;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Quiz: Erster Weltkrieg & Weimarer Republik</h1>
+<div id="timer">Zeit: 15:00</div>
+
+<div id="quiz"></div>
+
+<h2 id="ergebnis"></h2>
+<h2 id="note"></h2>
+<h2 id="highscore"></h2>
+
+<script>
+let timeLeft = 900; // 15 Minuten in Sekunden
+let score = 0;
+let beantwortet = [];
+const quizDiv = document.getElementById("quiz");
+
+// Timer
+const timerDisplay = document.getElementById("timer");
+const timerInterval = setInterval(() => {
+  let min = Math.floor(timeLeft/60);
+  let sec = timeLeft%60;
+  timerDisplay.innerText = `Zeit: ${min}:${sec.toString().padStart(2,'0')}`;
+  if(timeLeft<=0) {
+    clearInterval(timerInterval);
+    finishQuiz();
+  }
+  timeLeft--;
+},1000);
+
+function finishQuiz() {
+  // deaktivieren aller Buttons
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  document.getElementById("timer").innerText = "Zeit abgelaufen!";
+  showResults();
+}
+
+// Quizfragen
+const fragen = [
+
+  /* Beispiel: 4 Antwortmöglichkeiten, mehrere richtige möglich */
+  {
+    typ:"checkbox",
+    frage:"Welche Bestimmungen enthielt der Versailler Vertrag?",
+    antworten:[
+      "Kriegs-schuldzuweisung an Deutschland",
+      "Reparationszahlungen von Deutschland",
+      "Deutschland erhielt neue Kolonien",
+      "Militärische Beschränkungen für Deutschland"
+    ],
+    richtig:[0,1,3],
+    erklaerung:"Deutschland musste Kriegsschuld anerkennen, Reparationszahlungen leisten und Militär begrenzen."
+  },
+  {
+    typ:"mc",
+    frage:"Was bedeutet Nationalismus?",
+    antworten:[
+      "Streben nach Unabhängigkeit und Vorrang der eigenen Nation",
+      "Gleichheit aller Menschen",
+      "Frieden zwischen allen Staaten",
+      "Internationale Zusammenarbeit"
+    ],
+    richtig:0,
+    erklaerung:"Nationalismus betont die Überlegenheit bzw. Vorrangstellung der eigenen Nation."
+  },
+  {
+    typ:"mc",
+    frage:"Was versteht man unter einer Republik?",
+    antworten:[
+      "Herrschaft eines Königs",
+      "Staatsform mit gewählten Vertretern und ohne Monarchen",
+      "Herrschaft durch Militär",
+      "Diktatur"
+    ],
+    richtig:1,
+    erklaerung:"In einer Republik wird das Staatsoberhaupt gewählt; kein König herrscht."
+  },
+  {
+    typ:"mc",
+    frage:"Was ist eine Monarchie?",
+    antworten:[
+      "Staatsform mit Präsidenten",
+      "Staatsform ohne König",
+      "Staatsform mit König / Kaiser",
+      "Republik mit Parlament"
+    ],
+    richtig:2,
+    erklaerung:"In der Monarchie herrscht ein König, Kaiser oder Fürst."
+  },
+
+  /* Video eingebettet & Fragen dazu */
+  {
+    typ:"custom",
+    frage:`<p>Sieh dir dieses Video in Ruhe an:</p>
+    <iframe width="560" height="315" src="https://www.youtube.com/embed/QtUHZTtRoRs" allowfullscreen></iframe>
+    <p>Danach beantworte die folgenden Fragen.</p>`
+  },
+  {
+    typ:"mc",
+    frage:"Wer durfte laut Weimarer Verfassung wählen?",
+    antworten:[
+      "Nur Männer über 30",
+      "Alle Frauen und Männer ab 20",
+      "Nur Adlige",
+      "Nur Soldaten"
+    ],
+    richtig:1,
+    erklaerung:"In der Weimarer Republik durfte jeder ab 20 wählen."
+  },
+  {
+    typ:"mc",
+    frage:"Wer bekleidete das höchste Amt in der Weimarer Republik?",
+    antworten:[
+      "Der Kaiser",
+      "Der Reichspräsident",
+      "Der Reichskanzler",
+      "Der Papst"
+    ],
+    richtig:1,
+    erklaerung:"Der Reichspräsident war das höchste Staatsamt."
+  },
+  {
+    typ:"mc",
+    frage:"Warum könnte die Verfassung teils undemokratisch wirken?",
+    antworten:[
+      "Notverordnungen des Reichspräsidenten",
+      "Die Armee wählte den Präsidenten",
+      "Nur Reiche durften wählen",
+      "Es gab keine Parlamente"
+    ],
+    richtig:0,
+    erklaerung:"Die Möglichkeit von Notverordnungen stärkte den Präsidenten und schwächte das Parlament."
+  },
+  {
+    typ:"mc",
+    frage:"Welche Grund- und Menschenrechte gab es in der Weimarer Verfassung?",
+    antworten:[
+      "Meinungsfreiheit",
+      "Keine Pressefreiheit",
+      "Versammlungsfreiheit",
+      "Recht auf Arbeit"
+    ],
+    richtig: [0,2],
+    erklaerung:"Es gab Presse- und Versammlungsfreiheit u.v.m."
+  },
+
+  /* Weitere Themen */
+  {
+    typ:"mc",
+    frage:"Wie war die Stimmung in Deutschland zu Kriegsbeginn 1914?",
+    antworten:[
+      "Kriegsbegeisterung und Patriotismus",
+      "Pessimismus und Resignation",
+      "Breite Friedensbewegung",
+      "Keine Reaktion"
+    ],
+    richtig:0,
+    erklaerung:"Viele Deutsche waren anfangs patriotisch und hofften auf kurzen Sieg."
+  },
+  {
+    typ:"mc",
+    frage:"Was war die Feldpost?",
+    antworten:[
+      "Militärischer Funkspruch",
+      "Post für Front und Heimat",
+      "Nur für Offiziere",
+      "Zensurbehörde"
+    ],
+    richtig:1,
+    erklaerung:"Feldpost verband Frontsoldaten und Familien."
+  },
+  {
+    typ:"mc",
+    frage:"Was führte zur Oktoberrevolution 1917 in Russland?",
+    antworten:[
+      "Erfolgreicher Krieg Russlands",
+      "Unzufriedenheit der Bevölkerung",
+      "Einmarsch Deutschlands",
+      "Friedensvertrag"
+    ],
+    richtig:1,
+    erklaerung:"Unzufriedenheit und Hunger führten zur Revolution."
+  },
+  {
+    typ:"mc",
+    frage:"Was passierte 1918 in Deutschland?",
+    antworten:[
+      "Aufstände und Ende der Monarchie",
+      "Deutschland eroberte Frankreich",
+      "Neue Kolonien gewonnen",
+      "Kaiser wurde stärker"
+    ],
+    richtig:0,
+    erklaerung:"1918 gab es Unruhen und Wegfall der Monarchie."
+  }
+
+];
+
+// Aufbau der Fragen
+fragen.forEach((f,index) => {
+  const div = document.createElement("div");
+  div.className = "frage";
+
+  if(f.typ==="custom") {
+    div.innerHTML = f.frage;
+  } else {
+    div.innerHTML = `<p><b>${index+1}. ${f.frage}</b></p>`;
+    if(Array.isArray(f.antworten)) {
+      f.antworten.forEach((a,i) => {
+        let inputType = (f.typ==="checkbox")?"checkbox":"radio";
+        div.innerHTML += `
+          <label>
+            <input type="${inputType}" name="frage${index}" value="${i}">
+            ${a}
+          </label>`
+      });
+    }
+  }
+  if(f.typ!=="custom") {
+    div.innerHTML += `<button onclick="pruefen(${index})">Antwort prüfen</button>
+      <div class="feedback" id="feedback${index}"></div>`;
+  }
+  quizDiv.appendChild(div);
+});
+
+// Antwortprüfung
+function pruefen(index) {
+  const f = fragen[index];
+  if(f.typ==="custom") return;
+  if(beantwortet[index]) return;
+
+  let korrekt=false;
+  const fb = document.getElementById("feedback"+index);
+
+  if(f.typ==="mc") {
+    let choice = document.querySelector(`input[name="frage${index}"]:checked`);
+    if(!choice) return;
+    if(Array.isArray(f.richtig)) {
+      korrekt = f.richtig.includes(parseInt(choice.value));
+    } else {
+      korrekt = parseInt(choice.value)===f.richtig;
+    }
+  } else if(f.typ==="checkbox") {
+    let opts = document.querySelectorAll(`input[name="frage${index}"]`);
+    let selected = [];
+    opts.forEach(o => { if(o.checked) selected.push(parseInt(o.value)); });
+    korrekt = f.richtig.every(v=>selected.includes(v))
+      && selected.every(v=>f.richtig.includes(v));
+  }
+
+  if(korrekt) {
+    fb.innerHTML="✔ Richtig! "+f.erklaerung;
+    fb.className="feedback richtig";
+    score++;
+  } else {
+    fb.innerHTML="✘ Falsch. "+f.erklaerung;
+    fb.className="feedback falsch";
+  }
+
+  beantwortet[index]=true;
+  updateResults();
+}
+
+// Ergebnisse + Highscore
+function updateResults() {
+  let prozent = Math.round((score/fragen.length)*100);
+  document.getElementById("ergebnis").innerText=`Punkte: ${score} / ${fragen.length} (${prozent}%)`;
+  document.getElementById("note").innerText=`Note: ${calcNote(prozent)}`;
+  let timeFactor = Math.max(0, timeLeft);
+  let highscore = score * (timeFactor/60);
+  document.getElementById("highscore").innerText=`Highscore: ${Math.round(highscore)}`;
+}
+
+function calcNote(p) {
+  if(p>=90) return "1 (sehr gut)";
+  if(p>=75) return "2 (gut)";
+  if(p>=60) return "3 (befriedigend)";
+  if(p>=45) return "4 (ausreichend)";
+  if(p>=30) return "5 (mangelhaft)";
+  return "6 (ungenügend)";
+}
+</script>
+
+</body>
+</html>
